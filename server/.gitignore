@@ -1,0 +1,8 @@
+target/
+data/
+keys/
+certs/
+.idea/
+*.iml
+config/db.properties
+config/

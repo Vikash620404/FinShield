@@ -1,0 +1,23 @@
+#!/bin/sh
+# Minimal Maven wrapper for macOS / Linux / Git Bash (see mvnw.cmd).
+# Downloads the Maven version named in .mvn/wrapper/maven-wrapper.properties
+# into ~/.m2/wrapper/dists on first use, then runs it. Needs a JDK.
+set -e
+BASEDIR=$(cd "$(dirname "$0")" && pwd)
+DIST_URL=$(sed -n 's/^distributionUrl=//p' "$BASEDIR/.mvn/wrapper/maven-wrapper.properties" | tr -d '\r')
+DIST_NAME=$(basename "$DIST_URL" .zip)
+DIST_DIR="$HOME/.m2/wrapper/dists/$DIST_NAME"
+MAVEN_HOME=$(ls -d "$DIST_DIR"/apache-maven-* 2>/dev/null | head -n 1 || true)
+
+if [ -z "$MAVEN_HOME" ] || [ ! -f "$MAVEN_HOME/bin/mvn" ]; then
+  echo "Downloading $DIST_URL"
+  mkdir -p "$DIST_DIR"
+  TMP_ZIP=$(mktemp)
+  curl -fsSL -o "$TMP_ZIP" "$DIST_URL"
+  unzip -q -o "$TMP_ZIP" -d "$DIST_DIR"
+  rm -f "$TMP_ZIP"
+  MAVEN_HOME=$(ls -d "$DIST_DIR"/apache-maven-* | head -n 1)
+  chmod +x "$MAVEN_HOME/bin/mvn"
+fi
+
+exec "$MAVEN_HOME/bin/mvn" "$@"
